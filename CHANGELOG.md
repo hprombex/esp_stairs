@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0] - 2026-12-17
+
+### IMP
+
+* Migrate ESP32 framework from Arduino to ESP-IDF
+* Configure RMT symbol buffer and enable ISR-safe operation
+* Add native ESP32 RMT LED driver with configurable signal timing
+* Disable GPIO interrupts for all PIR sensors and switch to polling mode to eliminate LED flickering
+* Add OTA encryption
+* Enable `delayed_off` filtering for PIR sensors on steps 13–15
+* Adjust LED refresh rate to reduce flickering
+* Update CPU temperature monitoring for ESP-IDF compatibility
+* Suppress WiFi and ESP-IDF logs to reduce memory usage
+* Rename and standardize PIR timing substitutions
+* Remove obsolete `led_type` substitution
+
 ## [2.0.0] - 2026-03-25
 
 ### FEAT

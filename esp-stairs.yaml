@@ -4,7 +4,7 @@ substitutions:
 
   device_description: "ESP_Stairs - Stairs Lighting Automation Project"
   projectname: "hprombex. Stairs Lighting Automation Project"
-  appversion: "1.0.5"
+  appversion: "2.1.0"
 
   log_level: "ERROR" # not that logging need memory, so in production mode use "WARN"
   log_baudrate: "0" # 0 disable uart logger messages
@@ -14,11 +14,10 @@ substitutions:
   transition_length: 0.7s
   transition_length_short: 0.2s
 
-  delayedon: 20ms
-  delayedoff: 100ms
-  delayed_onoff: 100ms # old 60ms
+  delayed_on_value: 20ms
+  delayed_off_value: 100ms
+  debounce_value: 100ms
 
-  led_type: WS2812X # neopixelbus
   led_fixed_gamma: "1.0"
   led_count: "714" # Number of LEDs
 
@@ -96,6 +95,7 @@ esphome:
   project:
     name: ${projectname}
     version: ${appversion}
+  min_version: 2026.12.0
   on_boot:
     then:
       - light.turn_off: step_00
@@ -119,9 +119,11 @@ esphome:
 
 esp32:
   board: esp32dev
-  cpu_frequency: 240MHZ # Boost CPU frequency to 240MHz
+  cpu_frequency: 240MHZ
   framework:
-    type: arduino
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_RMT_ISR_IRAM_SAFE: y
 
 preferences:
   flash_write_interval: 10min # Reduce flash write interval to 10 minutes
@@ -131,6 +133,9 @@ logger:
   initial_level: ${log_level}
   baud_rate: ${log_baudrate}
   # W/A for: Could not allocate memory for JSON document! Requested 708 bytes, largest free heap block: X
+  logs:
+    wifi: NONE
+    esp-idf: NONE
 
 api:
   reboot_timeout: 0s
@@ -138,14 +143,14 @@ api:
     key: !secret esp_stairs_api_key
 
 ota:
-  - platform: web_server
   - platform: esphome
-    password: !secret esp_stairs_ota_password
+    encryption:   # reuses the API encryption key, no password needed
 
 web_server:
   port: 80
   version: ${web_server_version}
   auth:
+    type: basic
     username: !secret web_server_username
     password: !secret web_server_password
 
@@ -346,16 +351,24 @@ globals:
 
 light:
   # ALL LEDs
-  - platform: neopixelbus
-    type: GRB
-    variant: ${led_type}
-    gamma_correct: ${led_fixed_gamma}
+  - platform: esp32_rmt_led_strip
+    id: all_steps
+    name: "steps"
     pin: ${GPIO_LEDS}
     num_leds: ${led_count}
-    name: "steps"
-    id: all_steps
+    channel_colors: GRB
+    bit0_high: 300ns
+    bit0_low: 975ns
+    bit1_high: 650ns
+    bit1_low: 650ns
+    reset_low: 300us
+    reset_high: 0us
+    rmt_symbols: 512
+    gamma_correct: ${led_fixed_gamma}
     default_transition_length: ${transition_length}
-    internal: True
+    max_refresh_rate: 50ms
+
+    internal: true
 
   - platform: partition
     name: "Step 00"
@@ -574,14 +587,9 @@ sensor:
     entity_category: "diagnostic"
     device_class: ""
 
-  - platform: template
-    entity_category: diagnostic
+  - platform: internal_temperature
     id: cpu_temperature
     name: CPU temperature
-    unit_of_measurement: "°C"
-    device_class: "temperature"
-    state_class: "measurement"
-    lambda: return temperatureRead();
 
 button:
   - platform: template

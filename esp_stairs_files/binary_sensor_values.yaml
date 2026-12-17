@@ -2,12 +2,13 @@ binary_sensor:
   - platform: gpio # PIR init 0
     name: PIR init Step 00
     id: pir_step_00_init
+    use_interrupt: false
     pin: ${GPIO_SA00P}
     device_class: motion
     filters:
       - delayed_off: !lambda "return (id(delay_off_init_pir).state * 1000) - 500;"
-      - delayed_on: ${delayedon}
-      - delayed_on_off: ${delayed_onoff}
+      - delayed_on: ${delayed_on_value}
+      - delayed_on_off: ${debounce_value}
     on_press: # Motion detected
       then:
         - if:
@@ -54,12 +55,13 @@ binary_sensor:
   - platform: gpio # PIR init 1
     name: PIR init Step 01
     id: pir_step_01_init
+    use_interrupt: false
     pin: ${GPIO_SA01P}
     device_class: motion
     filters:
       - delayed_off: !lambda "return id(delay_off_init_pir).state * 1000;"
-      - delayed_on: ${delayedon}
-      - delayed_on_off: ${delayed_onoff}
+      - delayed_on: ${delayed_on_value}
+      - delayed_on_off: ${debounce_value}
     on_press:
       then:
         - if:
@@ -106,12 +108,13 @@ binary_sensor:
   - platform: gpio # PIR init 2
     name: PIR init Step 02
     id: pir_step_02_init
+    use_interrupt: false
     pin: ${GPIO_SA02P}
     device_class: motion
     filters:
       - delayed_off: !lambda "return id(delay_off_init_pir).state * 1000;"
-      - delayed_on: ${delayedon}
-      - delayed_on_off: ${delayed_onoff}
+      - delayed_on: ${delayed_on_value}
+      - delayed_on_off: ${debounce_value}
     on_press:
       then:
         - if:
@@ -161,20 +164,22 @@ binary_sensor:
     name: PIR Step 01
     device_class: motion
     id: pir_step_01
+    use_interrupt: false
     filters:
-      - delayed_off: ${delayedoff}
-      - delayed_on: ${delayedon}
-      - delayed_on_off: ${delayed_onoff}
+      - delayed_off: ${delayed_off_value}
+      - delayed_on: ${delayed_on_value}
+      - delayed_on_off: ${debounce_value}
 
   - platform: gpio
     pin: ${GPIO_S02P}
     name: PIR Step 02
     device_class: motion
     id: pir_step_02
+    use_interrupt: false
     filters:
-      - delayed_off: ${delayedoff}
-      - delayed_on: ${delayedon}
-      - delayed_on_off: ${delayed_onoff}
+      - delayed_off: ${delayed_off_value}
+      - delayed_on: ${delayed_on_value}
+      - delayed_on_off: ${debounce_value}
 
   # PIR 13 - 15
   - platform: gpio
@@ -182,30 +187,33 @@ binary_sensor:
     name: PIR Step 13
     device_class: motion
     id: pir_step_13
+    use_interrupt: false
     filters:
-      #- delayed_off: ${delayedoff}
-      - delayed_on: ${delayedon}
-      - delayed_on_off: ${delayed_onoff}
+      - delayed_off: ${delayed_off_value}
+      - delayed_on: ${delayed_on_value}
+      - delayed_on_off: ${debounce_value}
 
   - platform: gpio
     pin: ${GPIO_S14P}
     name: PIR Step 14
     device_class: motion
     id: pir_step_14
+    use_interrupt: false
     filters:
-      #- delayed_off: ${delayedoff}
-      - delayed_on: ${delayedon}
-      - delayed_on_off: ${delayed_onoff}
+      - delayed_off: ${delayed_off_value}
+      - delayed_on: ${delayed_on_value}
+      - delayed_on_off: ${debounce_value}
 
   - platform: gpio
     pin: ${GPIO_S15P}
     name: PIR Step 15
     device_class: motion
     id: pir_step_15
+    use_interrupt: false
     filters:
-      #- delayed_off: ${delayedoff}
-      - delayed_on: ${delayedon}
-      - delayed_on_off: ${delayed_onoff}
+      - delayed_off: ${delayed_off_value}
+      - delayed_on: ${delayed_on_value}
+      - delayed_on_off: ${debounce_value}
 
   # DEBUG BINARY SENSORS
   - platform: template

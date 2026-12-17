@@ -2,7 +2,7 @@
 # 🌈 ESP_Stairs - Stairs Lighting Automation Project 🌈
 
 
-## ⚠️ <span style="color: red;">ESPHome 2026.1.4 or later is required for proper functionality.</span> ⚠️ 
+## ⚠️ <span style="color: red;">ESPHome 2026.12 or later is required for proper functionality.</span> ⚠️ 
 
 ## 📋 Project Overview
 This repository contains the code and resources for automating stairs lighting using ESP32 and WS2812b LEDs.
